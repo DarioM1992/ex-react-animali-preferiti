@@ -6,6 +6,30 @@
     <title>I miei animali Preferiti</title>
     <link rel="stylesheet" href="style.css">
     <script src="main.js" defer></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" ></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" ></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <script type="text/babel">
+        const ListaAnimali = () => {
+            const animals = ['Lince','Ghepardo', 'Leopardo', 'Tigre'];
+            return (
+                <details>
+                    <summary>Animali</summary>
+                    <ul>
+                        {animals.map((animal, i) => (
+                            <li key={i}>{animal}</li>
+                        ))}
+                        </ul>
+                </details> 
+            )
+        }
+    </script>
+    <script type="text/babel">
+        const { createRoot } = ReactDOM;
+        const listaAnimali = document.querySelector('.lista-animali');
+        const root = createRoot(listaAnimali);
+        root.render(<ListaAnimali/>);
+    </script>
 </head>
 <body>
     <header>
