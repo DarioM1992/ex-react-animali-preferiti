@@ -44,6 +44,8 @@
             const [animals,setAnimals] = useState ([]);
 
             const [show,setShow] = useState(false);
+            
+            const [query,setQuery] = useState('');
 
             const addAnimal = () => {
 
@@ -54,8 +56,10 @@
 
 
                 // X MILESTON3
-
-
+                if(!query) return;
+                setAnimals(curr => [...curr, query]);
+                setQuery('');
+                setShow(false);
             }
 
             return (<React.Fragment>
@@ -72,6 +76,16 @@
                 <Modal 
                     show= {show}
                     onClose={() => setShow(false)}
+                    onConfirm= {addAnimal}
+                    title= 'Aggiungi animale'
+                    content = {
+                        <input 
+                        type='text'
+                        value={query}
+                        onChange={e => setQuery(e.target.value)}
+                        />
+
+                    }
                 />
                 </React.Fragment>
             )
