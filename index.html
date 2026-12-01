@@ -50,6 +50,8 @@
             
             const [query,setQuery] = useState('');
 
+            const [errorMSG, setErrorMSG] = useState('');
+
             const addAnimal = async() => {  //per milestone 3 aggiunto async
 
                 // X MILESTONE 2
@@ -60,7 +62,8 @@
 
                 // X MILESTON3
                 if(!query.trim()) return;
-                setIsLoading(true) // milestone 3  
+                setIsLoading(true); // milestone 3  
+                setErrorMSG('');
                 
                 try{
                     const response = await fetch(`${API_URL}/animals?search=${query}`);
@@ -78,11 +81,14 @@
                         image: animalData.image || null
                     }
 
-                    setAnimals(curr => [...curr, query]);
+                    setAnimals(curr => [...curr, animal]);
                     console.log(animal);
                 }catch(err){
                     console.error(err);
+                    const message= err.message === "Nessun animale trovato" ? "Nessun animale trovato" : "Errore durante la ricerca dell'animale"
+                    setErrorMSG(message)
                 }finally {
+                    setIsLoading(false);
                     setQuery('');
                     setShow(false);
                 }
@@ -99,15 +105,17 @@
                 <details>
                     <summary>Animali</summary>
                     <div  >
+                        {errorMSG && <p style={{color:'red'}} >{errorMSG}</p>
+                        }
                         {animals.map((animal, i) => (
                             <div key={i} className="card">
                                 <div>
-                                    <h3>{query.name}</h3>
-                                    <p>{query.description}</p>
+                                    <h3>{animal.name}</h3>
+                                    <p>{animal.description}</p>
                                 </div>
-                                {query.img &&
+                                {animal.image &&
                                     <figure>
-                                        <img src="{query.image}" alt="{query.name}">
+                                        <img src={animal.image} alt={animal.name} />
                                     </figure>
                                 }
                             </div>
