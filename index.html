@@ -5,10 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>I miei animali Preferiti</title>
     <link rel="stylesheet" href="style.css">
-    <script src="main.js" defer></script>
     <script src="https://unpkg.com/react@18/umd/react.development.js" ></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" ></script>
-    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <script type="text/babel">
 
         const { useState } = React;
@@ -36,18 +35,22 @@
             )
         }
 
+        const API_URL = "http://localhost:3333";
+
         const ListaAnimali = () => {
 
-            const animalsChoices = ["Cane", "Gatto", "Pappagallo", "Cavallo", "Panda"];
+            // const animalsChoices = ["Cane", "Gatto", "Pappagallo", "Cavallo", "Panda"];
 
 
             const [animals,setAnimals] = useState ([]);
 
             const [show,setShow] = useState(false);
+
+            const [isLoading,setIsLoading] = useState(false);
             
             const [query,setQuery] = useState('');
 
-            const addAnimal = () => {
+            const addAnimal = async() => {  //per milestone 3 aggiunto async
 
                 // X MILESTONE 2
             //  const randomIndex = Math.floor( Math.random() * animalsChoices.length);
@@ -56,22 +59,60 @@
 
 
                 // X MILESTON3
-                if(!query) return;
-                setAnimals(curr => [...curr, query]);
-                setQuery('');
-                setShow(false);
+                if(!query.trim()) return;
+                setIsLoading(true) // milestone 3  
+                
+                try{
+                    const response = await fetch(`${API_URL}/animals?search=${query}`);
+
+                    if (!response.ok) {
+                        throw new Error(`Errore HTTP: ${response.status}`);
+                    }
+                    const [animalData] = await response.json();
+                    if(!animalData){
+                        throw new Error('Nessun animale trovato');
+                    }
+                    const animal = {
+                        name: animalData.name || "nome non trovato",
+                        description: animalData.description || "descrizione assente",
+                        image: animalData.image || null
+                    }
+
+                    setAnimals(curr => [...curr, query]);
+                    console.log(animal);
+                }catch(err){
+                    console.error(err);
+                }finally {
+                    setQuery('');
+                    setShow(false);
+                }
+                
+                              
+                // setAnimals(curr => [...curr, query]);      // ---x milestone 2---
+                // setQuery('');
+                // setShow(false);
             }
 
             return (<React.Fragment>
 
-               <button onClick={() => setShow(true) } >Aggiungi Animale Casuale</button>
+               <button onClick={() => setShow(true) } >Aggiungi Animale</button>
                 <details>
                     <summary>Animali</summary>
-                    <ul>
+                    <div  >
                         {animals.map((animal, i) => (
-                            <li key={i}>{animal}</li>
+                            <div key={i} className="card">
+                                <div>
+                                    <h3>{query.name}</h3>
+                                    <p>{query.description}</p>
+                                </div>
+                                {query.img &&
+                                    <figure>
+                                        <img src="{query.image}" alt="{query.name}">
+                                    </figure>
+                                }
+                            </div>
                         ))}
-                        </ul>
+                        </div>
                 </details> 
                 <Modal 
                     show= {show}
